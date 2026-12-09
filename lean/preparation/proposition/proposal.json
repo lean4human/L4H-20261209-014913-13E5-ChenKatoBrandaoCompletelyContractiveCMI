@@ -1,0 +1,95 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $\\mathcal E:C\\to C'$ be a finite-dimensional completely positive trace-preserving channel with a finite Kraus representation $\\mathcal E(X)=\\sum_i K_i X K_i^\\dagger$, where $\\sum_i K_i^\\dagger K_i=I_C$.",
+      "id": "finite-cptp-channel",
+      "lean_fragment": "∀ (n n' : ℕ) (ι : Type) [Fintype ι] (K : ι → Matrix (Fin n') (Fin n) ℂ),\n    (∑ i, (K i)ᴴ * K i) = 1 →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Its correctable algebra on the whole input system $C$ is\n$$\n\\mathcal A(\\mathcal E)=\\operatorname{Alg}\\{O\\in\\mathcal B(C):[O,K_i^\\dagger K_j]=0\\text{ for all }i,j\\}.\n$$",
+      "id": "correctable-algebra",
+      "lean_fragment": "def ChenKatoBrandao.Correctable {ι a b : Type*} [Fintype a] [DecidableEq a] [Fintype b]\n    (K : ι → Matrix b a ℂ) : Subalgebra ℂ (Matrix a a ℂ) :=\n  Algebra.adjoin ℂ {O | ∀ i j, Commute O ((K i)ᴴ * K j)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a tripartite density operator, set $I(A:C\\mid B)_\\rho=S(\\rho_{AB})+S(\\rho_{BC})-S(\\rho_B)-S(\\rho_{ABC})$, where $S$ denotes von Neumann entropy and the reduced states are partial traces.",
+      "id": "entropy-cmi",
+      "lean_fragment": "def ChenKatoBrandao.DensityState (a : Type*) [Fintype a] [DecidableEq a] :=\n  {ρ : CStarMatrix a a ℂ // 0 ≤ ρ ∧ Matrix.trace ρ = 1}\n\ndef ChenKatoBrandao.traceLeft {a b : Type*} [Fintype a]\n    (M : Matrix (a × b) (a × b) ℂ) : Matrix b b ℂ :=\n  fun i j => ∑ k, M (k, i) (k, j)\n\ndef ChenKatoBrandao.traceRight {a b : Type*} [Fintype b]\n    (M : Matrix (a × b) (a × b) ℂ) : Matrix a a ℂ :=\n  fun i j => ∑ k, M (i, k) (j, k)\n\n/-- Von Neumann entropy in nats on Hermitian density matrices. -/\nnoncomputable def ChenKatoBrandao.entropy {a : Type*} [Fintype a] [DecidableEq a]\n    (M : Matrix a a ℂ) : ℝ :=\n  if h : M.IsHermitian then ∑ i, Real.negMulLog (h.eigenvalues i) else 0\n\n/-- Entropy conditional mutual information, as in (1). -/\nnoncomputable def ChenKatoBrandao.cmi {A B C : Type*}\n    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]\n    [Fintype C] [DecidableEq C] (M : Matrix ((A × B) × C) ((A × B) × C) ℂ) : ℝ :=\n  let assoc : A × (B × C) → (A × B) × C := fun x => ((x.1, x.2.1), x.2.2)\n  let BC := ChenKatoBrandao.traceLeft (M.submatrix assoc assoc)\n  ChenKatoBrandao.entropy (ChenKatoBrandao.traceRight M) +\n    ChenKatoBrandao.entropy BC -\n    ChenKatoBrandao.entropy (ChenKatoBrandao.traceRight BC) -\n    ChenKatoBrandao.entropy M",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "If $\\mathcal A(\\mathcal E)=\\mathbb C I_C$, does there exist a real number $\\eta<1$ such that, for every pair of finite-dimensional auxiliary systems $A,B$ and every density operator $\\rho_{ABC}$,\n$$\nI(A:C'\\mid B)_{(\\mathrm{id}_{AB}\\otimes\\mathcal E)(\\rho_{ABC})}\\le \\eta I(A:C\\mid B)_\\rho\n$$\nholds?",
+      "id": "uniform-contraction",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (n n' : ℕ) (ι : Type) [Fintype ι] (K : ι → Matrix (Fin n') (Fin n) ℂ),\n    (∑ i, (K i)ᴴ * K i) = 1 →\n    ChenKatoBrandao.Correctable K = ⊥ →\n    ∃ η : ℝ, η < 1 ∧ ∀ (dA dB : ℕ),\n      ∀ ρ : ChenKatoBrandao.DensityState ((Fin dA × Fin dB) × Fin n),\n        let M := CStarMatrix.ofMatrix.symm ρ.1\n        let L i := (1 : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) ⊗ₖ K i\n        ChenKatoBrandao.cmi (∑ i, L i * M * (L i)ᴴ) ≤ η * ChenKatoBrandao.cmi M",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-abc1eacff4887ce7ae2f7494adf79b0bbaf5ff6e",
+  "reading": {
+    "en": {
+      "contribution": "The conjecture asks for one strict contraction factor per finite quantum channel with scalar whole-input correctable algebra, uniformly over all finite auxiliaries and input states.",
+      "credit": "Chi-Fang (Anthony) Chen, Kohtaro Kato and Fernando G. S. L. Brandão posed Conjecture III.1 in arXiv:2010.14682v1 (2020) and retained it in v3 (2023), the cited source. The fixed TrureTuring result at 63185f022feaf2e0fd83ec4ad53ca657f4ea77f2 refutes it using a four-dimensional channel.",
+      "motivation": "An auxiliary-dimension-independent factor would allow repeated contraction as the conditioning system grows. Proposition III.4 derives exponential CMI decay for the relevant Y-shaped MPDO from this hypothesis.",
+      "statement": "Let $\\mathcal E:C\\to C'$ be a finite-dimensional completely positive trace-preserving channel with a finite Kraus representation $\\mathcal E(X)=\\sum_i K_i X K_i^\\dagger$, where $\\sum_i K_i^\\dagger K_i=I_C$. Its correctable algebra on the whole input system $C$ is\n$$\n\\mathcal A(\\mathcal E)=\\operatorname{Alg}\\{O\\in\\mathcal B(C):[O,K_i^\\dagger K_j]=0\\text{ for all }i,j\\}.\n$$\nFor a tripartite density operator, set $I(A:C\\mid B)_\\rho=S(\\rho_{AB})+S(\\rho_{BC})-S(\\rho_B)-S(\\rho_{ABC})$, where $S$ denotes von Neumann entropy and the reduced states are partial traces.\n\nIf $\\mathcal A(\\mathcal E)=\\mathbb C I_C$, does there exist a real number $\\eta<1$ such that, for every pair of finite-dimensional auxiliary systems $A,B$ and every density operator $\\rho_{ABC}$,\n$$\nI(A:C'\\mid B)_{(\\mathrm{id}_{AB}\\otimes\\mathcal E)(\\rho_{ABC})}\\le \\eta I(A:C\\mid B)_\\rho\n$$\nholds?",
+      "title": "Chen–Kato–Brandão Conjecture III.1 on the completely contractive data-processing inequality for conditional mutual information"
+    },
+    "zh": {
+      "contribution": "猜想询问全输入可纠正代数为标量的有限维量子信道是否各有一个严格小于一的收缩系数，且该系数同时适用于所有有限维辅助系统及其输入态。",
+      "credit": "Chi-Fang (Anthony) Chen、Kohtaro Kato 和 Fernando G. S. L. Brandão 于 arXiv:2010.14682v1（2020）提出猜想 III.1，所引 v3（2023）保留该猜想。TrureTuring 在固定提交 63185f022feaf2e0fd83ec4ad53ca657f4ea77f2 中用四维信道给出形式化反例。",
+      "motivation": "若收缩系数与辅助系统维数无关，就能在条件系统增大时反复应用该不等式。原文命题 III.4 由此假设推出相应 Y 形信道生成的矩阵乘积密度算符的条件互信息指数衰减。",
+      "statement": "设 $\\mathcal E:C\\to C'$ 是有限维完全正保迹信道，具有有限 Kraus 表示 $\\mathcal E(X)=\\sum_i K_i X K_i^\\dagger$，其中 $\\sum_i K_i^\\dagger K_i=I_C$。该信道在整个输入系统 $C$ 上的可纠正代数为\n$$\n\\mathcal A(\\mathcal E)=\\operatorname{Alg}\\{O\\in\\mathcal B(C):[O,K_i^\\dagger K_j]=0\\text{ 对所有 }i,j\\text{ 成立}\\}.\n$$\n对三方密度算符，定义 $I(A:C\\mid B)_\\rho=S(\\rho_{AB})+S(\\rho_{BC})-S(\\rho_B)-S(\\rho_{ABC})$，其中 $S$ 为 von Neumann 熵，约化态由偏迹得到。\n\n若 $\\mathcal A(\\mathcal E)=\\mathbb C I_C$，是否存在实数 $\\eta<1$，使得对任意有限维辅助系统 $A,B$ 及任意密度算符 $\\rho_{ABC}$，都有\n$$\nI(A:C'\\mid B)_{(\\mathrm{id}_{AB}\\otimes\\mathcal E)(\\rho_{ABC})}\\le \\eta I(A:C\\mid B)_\\rho\n$$\n成立？",
+      "title": "Chen–Kato–Brandão 猜想 III.1：条件互信息的完全收缩数据处理不等式"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-014913-13E5-ChenKatoBrandaoCompletelyContractiveCMI",
+  "review_scope": {
+    "boundary_cases": "Singular states are included. Dimension zero for A, B or C admits no trace-one input. With positive input dimension and zero output dimension no family can satisfy the trace-preserving hypothesis.",
+    "correspondence": {
+      "conclusion": "There exists a real η < 1 depending on the channel, before quantifying over A, B and the state. The output CMI is bounded by η times the input CMI.",
+      "correspondence": "The source and both portal languages use the same channel and state domains and quantifier order. The manuscript, portal input and formal Target.lean share the frozen digest and preserve the inequality up to the common positive entropy-unit factor.",
+      "definitions": "Finite matrices over ℂ represent all systems via orthonormal bases. The state is positive semidefinite of trace one, with entropy from Hermitian eigenvalues and marginals from partial traces.",
+      "hypotheses": "A finite-dimensional CPTP map with scalar correctable algebra on the whole input space. The trace-preserving constraint is written in Kraus form.",
+      "reviewer": "site-review-Z_IR7kOIwWZpHXAFsHeOmOnqQx7-EPK5G8BydHLyjpA",
+      "scope": "This is the full entropy CMI conjecture. The trivial-B question is its named bipartite specialization. Conjecture III.2 uses trace-norm CMI and a local trace-norm contraction hypothesis. Question I.1 concerns long-distance decay for families of MPDOs.",
+      "source_statement": "arXiv:2010.14682v3, §III.C, p. 16, Conjecture III.1, Eq. (45). Definition of entropy CMI in Eq. (1), p. 4, and correctable algebra in Eq. (22), p. 11."
+    },
+    "dependencies": "arXiv:2010.14682v3 §§II.D and III.C and Eq. (1). Frozen Lean uses Lean 4.35.0 and Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679.",
+    "domains": "Finite-dimensional complex input and output systems, finite Kraus index sets, finite A and B and all tripartite density operators.",
+    "nonvacuity": "There are normalized Kraus channels with scalar correctable algebra in nontrivial dimensions. The explicit four-dimensional counterexample has dA = 2, dB = 1 and initial CMI ln 2.",
+    "preparer": "site-publication-abc1eacff4887ce7ae2f7494adf79b0bbaf5ff6e",
+    "reviewer": "site-review-Z_IR7kOIwWZpHXAFsHeOmOnqQx7-EPK5G8BydHLyjpA",
+    "source_sha256": "533b6da102f93e818c5781acee69b6236fabb160bfd4c725b7cefdba700817c0",
+    "target_digest": "fc7e0f7dadabff15b9a75b3a7b00bc1f92ce235391dca6e34b40d038d7fb2f57"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Chi-Fang (Anthony) Chen",
+      "Kohtaro Kato",
+      "Fernando G. S. L. Brandão"
+    ],
+    "locator": "arXiv:2010.14682v3, § III.C, Conjecture III.1, Eq. (45), p. 16. See Eq. (1), p. 4, and Eq. (22), p. 11, for definitions.",
+    "path": "README.md",
+    "prior_credit": "Chen, Kato and Brandão state the conjecture in the cited paper. The fixed TrureTuring Lean result refutes it with a four-dimensional channel and an input state with positive, unchanged CMI.",
+    "revision": "abc1eacff4887ce7ae2f7494adf79b0bbaf5ff6e",
+    "sha256": "533b6da102f93e818c5781acee69b6236fabb160bfd4c725b7cefdba700817c0"
+  },
+  "source_digest": "533b6da102f93e818c5781acee69b6236fabb160bfd4c725b7cefdba700817c0",
+  "sources": {
+    "README.md": {
+      "sha256": "533b6da102f93e818c5781acee69b6236fabb160bfd4c725b7cefdba700817c0"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Analysis.CStarAlgebra.CStarMatrix\nimport Mathlib.Analysis.SpecialFunctions.Log.NegMulLog\nimport Mathlib.Analysis.Matrix.Spectrum\nimport Mathlib.Analysis.Matrix.Order\nimport Mathlib.LinearAlgebra.Matrix.Kronecker\n\nopen Matrix\nopen scoped BigOperators ComplexOrder Kronecker MatrixOrder\n\n/-- The whole-input-space correctable algebra of a Kraus family, as in (22). -/\ndef ChenKatoBrandao.Correctable {ι a b : Type*} [Fintype a] [DecidableEq a] [Fintype b]\n    (K : ι → Matrix b a ℂ) : Subalgebra ℂ (Matrix a a ℂ) :=\n  Algebra.adjoin ℂ {O | ∀ i j, Commute O ((K i)ᴴ * K j)}\n\n/-- Positive semidefinite matrices of unit trace. -/\ndef ChenKatoBrandao.DensityState (a : Type*) [Fintype a] [DecidableEq a] :=\n  {ρ : CStarMatrix a a ℂ // 0 ≤ ρ ∧ Matrix.trace ρ = 1}\n\ndef ChenKatoBrandao.traceLeft {a b : Type*} [Fintype a]\n    (M : Matrix (a × b) (a × b) ℂ) : Matrix b b ℂ :=\n  fun i j => ∑ k, M (k, i) (k, j)\n\ndef ChenKatoBrandao.traceRight {a b : Type*} [Fintype b]\n    (M : Matrix (a × b) (a × b) ℂ) : Matrix a a ℂ :=\n  fun i j => ∑ k, M (i, k) (j, k)\n\n/-- Von Neumann entropy in nats on Hermitian density matrices. -/\nnoncomputable def ChenKatoBrandao.entropy {a : Type*} [Fintype a] [DecidableEq a]\n    (M : Matrix a a ℂ) : ℝ :=\n  if h : M.IsHermitian then ∑ i, Real.negMulLog (h.eigenvalues i) else 0\n\n/-- Entropy conditional mutual information, as in (1). -/\nnoncomputable def ChenKatoBrandao.cmi {A B C : Type*}\n    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]\n    [Fintype C] [DecidableEq C] (M : Matrix ((A × B) × C) ((A × B) × C) ℂ) : ℝ :=\n  let assoc : A × (B × C) → (A × B) × C := fun x => ((x.1, x.2.1), x.2.2)\n  let BC := ChenKatoBrandao.traceLeft (M.submatrix assoc assoc)\n  ChenKatoBrandao.entropy (ChenKatoBrandao.traceRight M) +\n    ChenKatoBrandao.entropy BC -\n    ChenKatoBrandao.entropy (ChenKatoBrandao.traceRight BC) -\n    ChenKatoBrandao.entropy M\n\n/-- Chen–Kato–Brandão, Conjecture III.1, equation (45). -/\ndef wishpool_target_prop : Prop :=\n  ∀ (n n' : ℕ) (ι : Type) [Fintype ι] (K : ι → Matrix (Fin n') (Fin n) ℂ),\n    (∑ i, (K i)ᴴ * K i) = 1 →\n    ChenKatoBrandao.Correctable K = ⊥ →\n    ∃ η : ℝ, η < 1 ∧ ∀ (dA dB : ℕ),\n      ∀ ρ : ChenKatoBrandao.DensityState ((Fin dA × Fin dB) × Fin n),\n        let M := CStarMatrix.ofMatrix.symm ρ.1\n        let L i := (1 : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) ⊗ₖ K i\n        ChenKatoBrandao.cmi (∑ i, L i * M * (L i)ᴴ) ≤ η * ChenKatoBrandao.cmi M\n",
+    "state": "preparing",
+    "target_digest": "fc7e0f7dadabff15b9a75b3a7b00bc1f92ce235391dca6e34b40d038d7fb2f57"
+  },
+  "target_id": "proposition"
+}

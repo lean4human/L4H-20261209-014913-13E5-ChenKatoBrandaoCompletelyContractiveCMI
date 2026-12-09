@@ -24,6 +24,30 @@
           "value": "若存在这样的统一系数，即使条件系统逐步增大，仍可逐次应用收缩不等式。命题 III.4 利用这一推论，为由可纠正代数平凡的 Y 形信道生成的矩阵乘积密度算符导出条件互信息的指数衰减。"
         }
       },
+      "review": {
+        "boundary_cases": "Singular states are included. Dimension zero for A, B or C admits no trace-one input. With positive input dimension and zero output dimension no family can satisfy the trace-preserving hypothesis.",
+        "correspondence": {
+          "conclusion": "There exists a real η < 1 depending on the channel, before quantifying over A, B and the state. The output CMI is bounded by η times the input CMI.",
+          "correspondence": "The source and both portal languages use the same channel and state domains and quantifier order. The manuscript, portal input and formal Target.lean share the frozen digest and preserve the inequality up to the common positive entropy-unit factor.",
+          "definitions": "Finite matrices over ℂ represent all systems via orthonormal bases. The state is positive semidefinite of trace one, with entropy from Hermitian eigenvalues and marginals from partial traces.",
+          "hypotheses": "A finite-dimensional CPTP map with scalar correctable algebra on the whole input space. The trace-preserving constraint is written in Kraus form.",
+          "reviewer": "site-review-Z_IR7kOIwWZpHXAFsHeOmOnqQx7-EPK5G8BydHLyjpA",
+          "scope": "This is the full entropy CMI conjecture. The trivial-B question is its named bipartite specialization. Conjecture III.2 uses trace-norm CMI and a local trace-norm contraction hypothesis. Question I.1 concerns long-distance decay for families of MPDOs.",
+          "source_statement": "arXiv:2010.14682v3, §III.C, p. 16, Conjecture III.1, Eq. (45). Definition of entropy CMI in Eq. (1), p. 4, and correctable algebra in Eq. (22), p. 11."
+        },
+        "dependencies": "arXiv:2010.14682v3 §§II.D and III.C and Eq. (1). Frozen Lean uses Lean 4.35.0 and Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679.",
+        "domains": "Finite-dimensional complex input and output systems, finite Kraus index sets, finite A and B and all tripartite density operators.",
+        "evidence": {
+          "audit_sha256": "5460a8a8becd52c2a877ebb566c5bc7920c5458c8b35af9beeec439ec594963d",
+          "owner_pull_request": 1,
+          "proposal_sha256": "202183abaf5762cc406ccb62153532097a62a13f5a98028f50a54349b42e66ff"
+        },
+        "nonvacuity": "There are normalized Kraus channels with scalar correctable algebra in nontrivial dimensions. The explicit four-dimensional counterexample has dA = 2, dB = 1 and initial CMI ln 2.",
+        "preparer": "site-publication-abc1eacff4887ce7ae2f7494adf79b0bbaf5ff6e",
+        "reviewer": "site-review-Z_IR7kOIwWZpHXAFsHeOmOnqQx7-EPK5G8BydHLyjpA",
+        "source_sha256": "533b6da102f93e818c5781acee69b6236fabb160bfd4c725b7cefdba700817c0",
+        "target_digest": "fc7e0f7dadabff15b9a75b3a7b00bc1f92ce235391dca6e34b40d038d7fb2f57"
+      },
       "source": {
         "authors": [
           "Chi-Fang (Anthony) Chen",
@@ -36,7 +60,7 @@
         "revision": "abc1eacff4887ce7ae2f7494adf79b0bbaf5ff6e",
         "sha256": "533b6da102f93e818c5781acee69b6236fabb160bfd4c725b7cefdba700817c0"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "fc7e0f7dadabff15b9a75b3a7b00bc1f92ce235391dca6e34b40d038d7fb2f57"
     }
   }
