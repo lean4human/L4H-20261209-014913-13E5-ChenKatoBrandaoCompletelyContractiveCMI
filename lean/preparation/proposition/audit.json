@@ -1,0 +1,61 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Input and output dimensions can differ. For zero input dimension there is no trace-one input state. A positive input dimension and zero output dimension cannot satisfy normalization.",
+      "clause": "finite-cptp-channel",
+      "conclusion": "The output CMI uses the channel on C while leaving the A and B marginals unchanged.",
+      "definitions": "A rectangular complex Kraus family acts via the sum of K_i X K_i†. With a local extension each L_i is I_AB ⊗ K_i.",
+      "dependencies": "Matrix operations, finite sum, conjugate transpose and Matrix.kronecker.",
+      "hypotheses": "The sum of K_i† K_i is the identity on the input. Kraus form gives complete positivity and normalization gives trace preservation.",
+      "nonvacuity": "Every finite-dimensional channel has a finite Kraus representation. Replacement channels and the four-dimensional counterexample satisfy normalization.",
+      "quantifiers": "All finite input and output dimensions and finite Kraus families.",
+      "scope_and_credit": "The CPTP channel and the subsystem action are as in arXiv:2010.14682v3 §III.C and Eq. (45).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The Kraus product span is unchanged under isometric Kraus reindexing after padding. No support projection is inserted.",
+      "clause": "correctable-algebra",
+      "conclusion": "The only globally correctable operators are scalar multiples of the input identity.",
+      "definitions": "Commute expresses the commutator equality. Algebra.adjoin ℂ expresses the generated unital complex algebra. The set of products is adjoint-closed, and the commutant is a complex *-algebra.",
+      "dependencies": "Mathlib Commute, Algebra.adjoin and Subalgebra bottom.",
+      "hypotheses": "The whole-input correctable algebra must equal the scalar algebra. In Lean, the bottom subalgebra is the image of the scalar algebra map.",
+      "nonvacuity": "A one-dimensional input is automatically scalar. The fixed example with input dimension four has scalar algebra by the diagonal and adjacent matrix-unit constraints.",
+      "quantifiers": "Every input operator in the generators commutes with K_i† K_j for all ordered pairs of Kraus indices.",
+      "scope_and_credit": "This is Eq. (22) of §II.D, p. 11, and the scalar hypothesis of Conjecture III.1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero eigenvalues contribute zero through Real.negMulLog. Empty tensor factors make the density-state type empty.",
+      "clause": "entropy-cmi",
+      "conclusion": "The eigenvalue sum gives Eq. (1) in nats. Multiplying both bit-valued CMIs by ln 2 preserves Eq. (45).",
+      "definitions": "traceRight M gives AB. Reassociating and tracing A gives BC, and tracing C from BC gives B. The four terms have signs +,+,−,−.",
+      "dependencies": "CStarMatrix order and trace, Matrix.IsHermitian.eigenvalues, Real.negMulLog and finite matrix sums.",
+      "hypotheses": "Positive semidefiniteness and trace one. Local CPTP action and partial traces preserve these conditions, so all entropy inputs are Hermitian.",
+      "nonvacuity": "The argument includes singular diagonal states and the fixed witness gives positive CMI on both sides of the application.",
+      "quantifiers": "All finite tripartite density operators. Entropy sums over the entire spectrum of each joint or reduced operator.",
+      "scope_and_credit": "The paper defines entropy CMI in Eq. (1) and states Eq. (45) for every density state.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A trivial B is included. Zero input CMI is also included. The four-dimensional witness has strictly positive input CMI.",
+      "clause": "uniform-contraction",
+      "conclusion": "Output CMI is at most η times input CMI, in the direction of Eq. (45).",
+      "definitions": "The positive target proposition is the universal contraction assertion. The channel sum in its left side acts as id_AB ⊗ E.",
+      "dependencies": "The finite CPTP, correctable algebra, density state and entropy CMI definitions above.",
+      "hypotheses": "The channel is normalized and has scalar whole-input correctable algebra. There is no restriction on rank or invertibility.",
+      "nonvacuity": "The witness uses dA = 2 and dB = 1, with equal positive input and output CMI, so it violates the inequality for every η < 1.",
+      "quantifiers": "For each qualifying channel there exists one real η < 1 that works for all finite A and B and all tripartite density states.",
+      "scope_and_credit": "Chi-Fang (Anthony) Chen, Kohtaro Kato and Fernando G. S. L. Brandão, Conjecture III.1, arXiv:2010.14682v3 (2023), §III.C, p. 16, Eq. (45). The same conjecture appears in v1 (2020), Eq. (42), PDF p. 16, and v2 (2021), Eq. (42), PDF p. 15.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "202183abaf5762cc406ccb62153532097a62a13f5a98028f50a54349b42e66ff",
+  "repository": "lean4human/L4H-20261209-014913-13E5-ChenKatoBrandaoCompletelyContractiveCMI",
+  "reviewer_operation": "site-review-Z_IR7kOIwWZpHXAFsHeOmOnqQx7-EPK5G8BydHLyjpA",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Conjecture III.1 Eq. (45) in the cited arXiv v3 is present with the same scope in v1 and v2. The original manuscript, decoded bilingual portal content and frozen Target.lean agree on all finite channel and state quantifiers, including rectangular channels and singular states, the scalar correctable algebra and the inequality direction. The matrix partial traces and spectral entropy give Eq. (1) in nats, a common positive rescaling. The pinned TrureTuring claim is Lean-equivalent to the full target and result proves its negation. The counterexample gives normalized Kraus matrices with scalar whole-input algebra and equal positive CMIs, so every η < 1 fails. The same-paper trivial-B and trace-norm conjectures use separate targets. Proposition III.4 gives a conditional implication to exponential MPDO decay.",
+  "source_digest": "533b6da102f93e818c5781acee69b6236fabb160bfd4c725b7cefdba700817c0",
+  "target_id": "proposition"
+}
